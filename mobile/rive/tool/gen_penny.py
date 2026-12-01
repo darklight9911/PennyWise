@@ -184,58 +184,6 @@ hit = ('<Shape x="%s" y="%s" name="Tap area" id="%s"><Ellipse width="%s" height=
 
 # ------------------------------------------------------------------ moods
 y0 = 0
-# Arms are jointed: shoulder (restL/restR) and elbow (elbowL/elbowR). Poses
-# are written per arm as `out` (upper arm swung away from the body, from
-# hanging straight down) and `bend` (forearm folded in toward the body).
-# The art's own raised arms (armL/armR) stay hidden.
-# Hands: `wrist` folds the paw in toward the body; `spread` opens the
-# mitten (wider, creases fanned; 1 = as drawn); `curl` closes it (1 = open,
-# about 0.3 = a fist, squashed round).
-HANG, BEND = 0.12, 0.22
-WRIST, SPREAD, CURL = 0.2, 0.9, 0.75
-N_CREASES = len(PANDA.CREASES)
-
-
-def paw_scale_x(spread):
-    return 0.85 + 0.15 * spread
-
-
-def paw_scale_y(curl):
-    return 0.7 + 0.3 * curl
-
-
-def crease_rotation(j, spread):
-    return (1 if j else -1) * (spread - 0.9) * 0.9
-
-
-def _keys(ks, fn):
-    return [(k[0], fn(k[1])) + tuple(k[2:]) for k in ks]
-
-
-def arm(side, out, bend, wrist=None, spread=None, curl=None):
-    """Keys for one arm. Each argument: [(frame, value, interp?)]."""
-    so = 1 if side == "L" else -1
-    t = {
-        ("rest" + side, "rotation"): _keys(out, lambda v: so * v),
-        ("elbow" + side, "rotation"): _keys(bend, lambda v: -so * v),
-    }
-    if wrist:
-        t[("wrist" + side, "rotation")] = _keys(wrist, lambda v: -so * v)
-    if spread:
-        t[("paw" + side, "scaleX")] = _keys(spread, paw_scale_x)
-        for j in range(N_CREASES):
-            t[("crease%s%d" % (side, j), "rotation")] = _keys(spread, lambda v, j=j: crease_rotation(j, v))
-    if curl:
-        t[("paw" + side, "scaleY")] = _keys(curl, paw_scale_y)
-    return t
-
-
-FRONT = {("armsFront", "opacity"): [(0, 1, "hold")], ("armsBack", "opacity"): [(0, 0, "hold")]}
-
-
-def arms(out, bend, wrist=None, spread=None, curl=None):
-    """The same pose on both arms."""
-    return arm("L", out, bend, wrist, spread, curl) | arm("R", out, bend, wrist, spread, curl)
 
 
 def base():
@@ -244,21 +192,11 @@ def base():
         (R["root"], "scaleX"): 1, (R["root"], "scaleY"): 1,
         (R["head"], "rotation"): 0, (R["eyes"], "scaleX"): 1, (R["eyes"], "scaleY"): 1,
         (R["eyes"], "y"): PANDA.PIVOTS["eyes"][1] * PH - PANDA.PIVOTS["head"][1] * PH, (R["eyes"], "x"): 0,
-        (R["armL"], "opacity"): 0, (R["armR"], "opacity"): 0,
-        (R["restL"], "rotation"): HANG, (R["restR"], "rotation"): -HANG,
-        (R["elbowL"], "rotation"): -BEND, (R["elbowR"], "rotation"): BEND,
-        (R["wristL"], "rotation"): -WRIST, (R["wristR"], "rotation"): WRIST,
+        (R["armL"], "rotation"): 0, (R["armR"], "rotation"): 0,
         (FX["blush"], "opacity"): 0, (FX["shadow"], "scaleX"): 1, (FX["shadow"], "scaleY"): 1,
     }
     for k in ("hearts", "sweat", "dots", "zzz", "coins", "sparkles"):
         t[(FX[k], "opacity")] = 0
-    for side in "LR":
-        t[(R["paw" + side], "scaleX")] = paw_scale_x(SPREAD)
-        t[(R["paw" + side], "scaleY")] = paw_scale_y(CURL)
-        for j in range(N_CREASES):
-            t[(R["crease%s%d" % (side, j)], "rotation")] = crease_rotation(j, SPREAD)
-    t[(R["armsBack"], "opacity")] = 1
-    t[(R["armsFront"], "opacity")] = 0
     return t
 
 
@@ -266,52 +204,42 @@ EYE_Y = PANDA.PIVOTS["eyes"][1] * PH - PANDA.PIVOTS["head"][1] * PH
 
 
 def mood(name, duration, keys, loop="loop"):
-    t = {}
-    for (oid, prop), v in base().items():
-        for o in oid if isinstance(oid, tuple) else (oid,):
-            t[(o, prop)] = [(0, v, "hold")]
+    t = {k: [(0, v, "hold")] for k, v in base().items()}
     look = dict(R)
     look.update(FX)
     for (part, prop), ks in keys.items():
-        oid = look.get(part, part)
-        for o in oid if isinstance(oid, tuple) else (oid,):
-            t[(o, prop)] = ks
+        t[(look.get(part, part), prop)] = ks
     return anim(name, duration, t, loop)
 
 
 E = "ease"
 A = {}
-A["idle"] = mood("Idle", 180, dict({
+A["idle"] = mood("Idle", 180, {
     ("root", "scaleY"): [(0, 1, E), (90, 1.015, E), (180, 1)],
     ("root", "scaleX"): [(0, 1, E), (90, 0.992, E), (180, 1)],
     ("head", "rotation"): [(0, -0.03, E), (90, 0.03, E), (180, -0.03)],
     ("eyes", "scaleY"): [(0, 1, "hold"), (140, 1), (145, 0.1), (150, 1), (180, 1)],
-} | arms([(0, HANG, E), (90, HANG + 0.05, E), (180, HANG)],
-         [(0, BEND + 0.04, E), (20, BEND, E), (110, BEND + 0.1, E), (180, BEND + 0.04)],
-         wrist=[(0, WRIST, E), (40, WRIST - 0.05, E), (130, WRIST + 0.1, E), (180, WRIST)],
-         curl=[(0, CURL, E), (100, CURL - 0.08, E), (180, CURL)])))
-A["wave"] = mood("Wave", 60, dict({
+    ("armL", "rotation"): [(0, 0, E), (90, -0.04, E), (180, 0)],
+    ("armR", "rotation"): [(0, 0, E), (90, 0.04, E), (180, 0)],
+})
+A["wave"] = mood("Wave", 60, {
+    ("armR", "rotation"): [(0, 0.1, E), (15, 0.5, E), (30, 0.1, E), (45, 0.5, E), (60, 0.1)],
     ("head", "rotation"): [(0, 0.06, E), (30, 0.1, E), (60, 0.06)],
     ("root", "rotation"): [(0, 0.02, E), (30, 0.04, E), (60, 0.02)],
     ("eyes", "scaleY"): [(0, 0.85, "hold")],
     ("blush", "opacity"): [(0, 1, "hold")],
-} | arm("L", [(0, HANG, "hold")], [(0, BEND, "hold")])
-  | arm("R", [(0, 1.78, E), (15, 1.86, E), (30, 1.78, E), (45, 1.86, E), (60, 1.78)],
-        [(0, -0.75, E), (15, -1.3, E), (30, -0.75, E), (45, -1.3, E), (60, -0.75)],
-        wrist=[(0, -0.1, E), (5, 0.3, E), (20, -0.35, E), (35, 0.3, E), (50, -0.35, E), (60, -0.1)],
-        spread=[(0, 1.5, "hold")], curl=[(0, 1, "hold")])))
-A["happy"] = mood("Happy", 48, dict({
+})
+A["happy"] = mood("Happy", 48, {
     ("root", "y"): [(0, 0, E), (24, -0.035 * PH, E), (48, 0)],
     ("root", "scaleY"): [(0, 0.98, E), (24, 1.02, E), (48, 0.98)],
     ("head", "rotation"): [(0, -0.06, E), (24, 0.06, E), (48, -0.06)],
     ("eyes", "scaleY"): [(0, 0.6, "hold")],
+    ("armL", "rotation"): [(0, 0.05, E), (24, -0.12, E), (48, 0.05)],
+    ("armR", "rotation"): [(0, -0.05, E), (24, 0.12, E), (48, -0.05)],
     ("blush", "opacity"): [(0, 1, "hold")],
     ("hearts", "opacity"): [(0, 0.9, "hold")],
     ("shadow", "scaleX"): [(0, 1, E), (24, 0.92, E), (48, 1)],
-} | arm("L", [(0, 0.2, E), (24, 0.5, E), (48, 0.2)], [(0, 0.2, E), (28, 0.65, E), (48, 0.2)],
-        wrist=[(0, 0.05, E), (32, 0.45, E), (48, 0.05)], spread=[(0, 1.2, "hold")], curl=[(0, 0.9, "hold")])
-  | arm("R", [(0, 0.5, E), (24, 0.2, E), (48, 0.5)], [(0, 0.65, E), (28, 0.2, E), (48, 0.65)],
-        wrist=[(0, 0.45, E), (32, 0.05, E), (48, 0.45)], spread=[(0, 1.2, "hold")], curl=[(0, 0.9, "hold")])))
+})
 coin_tracks = {}
 for k, c in enumerate(COINS):
     o = k * 10
@@ -322,47 +250,36 @@ A["celebrate"] = mood("Celebrate", 60, dict({
     ("root", "y"): [(0, 0, E), (20, -0.12 * PH, E), (40, 0, E), (60, 0)],
     ("root", "scaleY"): [(0, 0.93, E), (8, 1.05, E), (36, 1.02, E), (44, 0.93, E), (60, 0.93)],
     ("root", "scaleX"): [(0, 1.05, E), (8, 0.97, E), (36, 0.98, E), (44, 1.05, E), (60, 1.05)],
+    ("armL", "rotation"): [(0, 0.1, E), (20, -0.45, E), (40, 0.1, E), (60, 0.1)],
+    ("armR", "rotation"): [(0, -0.1, E), (20, 0.45, E), (40, -0.1, E), (60, -0.1)],
     ("eyes", "scaleY"): [(0, 0.55, "hold")],
     ("blush", "opacity"): [(0, 1, "hold")],
     ("coins", "opacity"): [(0, 1, "hold")],
     ("sparkles", "opacity"): [(0, 1), (15, 0.3), (30, 1), (45, 0.3), (60, 1)],
     ("shadow", "scaleX"): [(0, 1, E), (20, 0.75, E), (40, 1), (60, 1)],
     ("shadow", "scaleY"): [(0, 1, E), (20, 0.75, E), (40, 1), (60, 1)],
-    # Only here: the art's own raised thumbs-up arms, pumping with the jump.
-    # The drawn arms (back and front copies) are hidden for this mood.
-    ("armL", "opacity"): [(0, 1, "hold")], ("armR", "opacity"): [(0, 1, "hold")],
-    ("armL", "rotation"): [(0, 0.1, E), (20, -0.35, E), (40, 0.1, E), (60, 0.1)],
-    ("armR", "rotation"): [(0, -0.1, E), (20, 0.35, E), (40, -0.1, E), (60, -0.1)],
-    ("armsBack", "opacity"): [(0, 0, "hold")], ("armsFront", "opacity"): [(0, 0, "hold")],
 } | coin_tracks))
-A["worried"] = mood("Worried", 90, dict({
+A["worried"] = mood("Worried", 90, {
     ("root", "x"): [(0, -1.5), (6, 1.5), (12, -1.5), (18, 1.5), (24, 0), (90, 0)],
     ("head", "rotation"): [(0, -0.1, E), (45, -0.14, E), (90, -0.1)],
     ("eyes", "scaleX"): [(0, 1.15, "hold")], ("eyes", "scaleY"): [(0, 1.2, "hold")],
+    ("armL", "rotation"): [(0, -0.25, "hold")], ("armR", "rotation"): [(0, 0.25, "hold")],
     ("sweat", "opacity"): [(0, 0), (20, 1), (70, 1), (90, 0)],
-} | arm("L", [(0, -0.45, "hold")], [(0, 1.78, E), (15, 1.92, E), (30, 1.78, E), (45, 1.92, E), (60, 1.78, E), (90, 1.78)],
-        wrist=[(0, 0.35, "hold")], spread=[(0, 0.7, "hold")],
-        curl=[(0, 0.5, E), (8, 0.85, E), (16, 0.5, E), (24, 0.85, E), (32, 0.5, E), (90, 0.5)])
-  | arm("R", [(0, -0.45, "hold")], [(0, 1.92, E), (15, 1.78, E), (30, 1.92, E), (45, 1.78, E), (60, 1.92, E), (90, 1.92)],
-        wrist=[(0, 0.35, "hold")], spread=[(0, 0.7, "hold")],
-        curl=[(0, 0.85, E), (8, 0.5, E), (16, 0.85, E), (24, 0.5, E), (32, 0.85, E), (90, 0.85)]) | FRONT))
+})
 A["thinking"] = mood("Thinking", 90, dict({
     ("head", "rotation"): [(0, 0.12, E), (45, 0.16, E), (90, 0.12)],
     ("eyes", "y"): [(0, EYE_Y - 0.012 * PH, "hold")],
     ("eyes", "x"): [(0, 0.01 * PH, "hold")],
+    ("armR", "rotation"): [(0, 0.25, E), (45, 0.3, E), (90, 0.25)],
     ("dots", "opacity"): [(0, 1, "hold")],
-} | arm("L", [(0, -0.4, "hold")], [(0, 1.0, "hold")], wrist=[(0, 0.25, "hold")], curl=[(0, 0.7, "hold")])
-  | arm("R", [(0, -0.45, "hold")], [(0, 1.85, E), (45, 1.93, E), (90, 1.85)],
-        wrist=[(0, 0.5, "hold")], spread=[(0, 0.6, "hold")], curl=[(0, 0.45, "hold")])
-  | {("wristR", "rotation"): [(0, 0.5, E), (10, 0.75, E), (20, 0.5, E), (30, 0.75, E), (40, 0.5, E), (90, 0.5)]}
-  | FRONT | {(d, "y"): [(0, 0), (k * 12, 0, E), (k * 12 + 12, -0.03 * PH, E), (k * 12 + 24, 0), (90, 0)] for k, d in enumerate(DOTS)}))
+} | {(d, "y"): [(0, 0), (k * 12, 0, E), (k * 12 + 12, -0.03 * PH, E), (k * 12 + 24, 0), (90, 0)] for k, d in enumerate(DOTS)}))
 A["sleeping"] = mood("Sleeping", 150, dict({
     ("root", "scaleY"): [(0, 0.99, E), (75, 1.025, E), (150, 0.99)],
     ("head", "rotation"): [(0, 0.18, "hold")],
     ("eyes", "scaleY"): [(0, 0.08, "hold")],
+    ("armL", "rotation"): [(0, 0.25, "hold")], ("armR", "rotation"): [(0, -0.25, "hold")],
     ("zzz", "opacity"): [(0, 1, "hold")],
-} | arms([(0, 0.06, E), (75, 0.1, E), (150, 0.06)], [(0, 0.12, E), (90, 0.2, E), (150, 0.12)],
-         wrist=[(0, 0.3, E), (100, 0.38, E), (150, 0.3)], curl=[(0, 0.6, E), (90, 0.68, E), (150, 0.6)]) | {k2: v for k, z in enumerate(ZEDS) for k2, v in {
+} | {k2: v for k, z in enumerate(ZEDS) for k2, v in {
     (z, "opacity"): [(0, 0), (k * 40, 0), (k * 40 + 20, 1), (k * 40 + 70, 0), (150, 0)],
     (z, "y"): [(0, -(0.36 + 0.07 * k) * PH), (k * 40, -(0.36 + 0.07 * k) * PH), (k * 40 + 70, -(0.46 + 0.07 * k) * PH), (150, -(0.46 + 0.07 * k) * PH)],
 }.items()}))

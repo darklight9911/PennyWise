@@ -6,7 +6,7 @@
 | Path | What it is |
 |---|---|
 | `art/panda.svg` | The panda artwork the mascot is made from |
-| `tool/panda.py` | Turns the SVG into Rive shapes, split into head, eyes and body so they can move, and draws Penny's arms in the same style: thick arms with mitten paws, on hidden shoulder, elbow and wrist joints; the paw squashes into a fist or opens up |
+| `tool/panda.py` | Turns the SVG into Rive shapes, split into head, eyes, arms and body so they can move |
 | `tool/gen_penny.py` | Writes `penny/scene.rml`: the artboard, the animations, the state machine and the view model |
 | `penny/` | The Rive project (`rive.yaml` + generated `scene.rml`) |
 
@@ -21,12 +21,6 @@ view model **Mascot**:
 | `tap` | trigger | A short giggle. Tapping Penny fires it too |
 
 `PandaMood` in `lib/core/widgets/panda_mascot.dart` uses the same order.
-
-Each mood also sets an arm pose: arms resting beside the belly (idle), an
-open paw waving (wave), arms swinging (happy), the artwork's own raised
-thumbs-up arms (celebrate only), paws
-fidgeting at the chest (worried), a paw under the chin with the other arm
-across the tummy (thinking) and loose arms (sleeping).
 
 ## Rebuild
 
