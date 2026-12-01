@@ -1,0 +1,34 @@
+.git
+.github
+.agents
+.idea
+.vscode
+.DS_Store
+*.swp
+
+# Environment files (keep the example)
+.env*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+key.properties
+service-account*.json
+*-credentials.json
+
+# Not part of the server image
+mobile
+deploy
+docs
+*.md
+docker-compose.yml
+backend/bin
+backend/tmp
+backend/Dockerfile
+backend/.dockerignore
+**/*.test
+coverage.out
+*.log
