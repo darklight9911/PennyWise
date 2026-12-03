@@ -244,3 +244,22 @@ func day(t time.Time) time.Time {
 	t = t.UTC()
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
 }
+
+// maxRateAge is how old the newest stored rate may get before a fresh
+// worker fetches rates at once instead of waiting for the 6-hour schedule.
+// The ECB skips weekends and holidays, so a few days old is normal.
+const maxRateAge = 4 * 24 * time.Hour
+
+// LatestRateDate returns the newest day with stored rates, or nil when the
+// table is empty (a new database).
+func LatestRateDate(ctx context.Context, q Querier) (*time.Time, error) {
+	var latest *time.Time
+	err := q.QueryRow(ctx, `SELECT max(date) FROM exchange_rates WHERE base = $1`, Anchor).Scan(&latest)
+	return latest, err
+}
+
+// NeedsRefresh reports whether rates are missing or too old, so the worker
+// should fetch them when it starts.
+func NeedsRefresh(latest *time.Time, now time.Time) bool {
+	return latest == nil || now.Sub(*latest) > maxRateAge
+}

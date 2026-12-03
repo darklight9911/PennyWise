@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -111,6 +112,10 @@ func run(logger *slog.Logger) error {
 	}
 	defer scheduler.Shutdown()
 
+	// A new database (or one the worker could not update for days) has no
+	// current rates: fetch them now instead of at the next 6-hour slot.
+	refreshRatesIfStale(context.Background(), db, queue, logger)
+
 	srv := asynq.NewServer(redisOpt, asynq.Config{
 		Concurrency: 5,
 		Queues:      map[string]int{"critical": 6, "default": 3, "low": 1},
@@ -139,6 +144,30 @@ func run(logger *slog.Logger) error {
 	logger.Info("worker starting", "env", cfg.Env)
 	// Run blocks until SIGTERM/SIGINT, then waits for running jobs to finish.
 	return srv.Run(mux)
+}
+
+// refreshRatesIfStale queues one fx refresh when stored rates are missing
+// or old. Unique stops replicas or quick restarts from queueing it twice.
+// Failures are only logged: the schedule tries again later.
+func refreshRatesIfStale(ctx context.Context, db fx.Querier, queue *asynq.Client, logger *slog.Logger) {
+	latest, err := fx.LatestRateDate(ctx, db)
+	if err != nil {
+		logger.Warn("fx: could not read the latest rate date", "err", err)
+		return
+	}
+	if !fx.NeedsRefresh(latest, time.Now()) {
+		return
+	}
+	_, err = queue.Enqueue(asynq.NewTask(fx.TaskRefresh, nil),
+		asynq.Unique(30*time.Minute), asynq.Timeout(20*time.Minute), asynq.MaxRetry(3))
+	switch {
+	case err == nil:
+		logger.Info("fx: rates missing or old, refresh queued at start")
+	case errors.Is(err, asynq.ErrDuplicateTask):
+		// Another worker already queued it.
+	default:
+		logger.Warn("fx: could not queue the start-up refresh", "err", err)
+	}
 }
 
 // asynqLogger sends asynq's internal logs to slog.
