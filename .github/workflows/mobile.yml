@@ -7,6 +7,11 @@ on:
   pull_request:
     paths: ["mobile/**", ".github/workflows/mobile.yml"]
   workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "API the app talks to (no trailing slash)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -40,6 +45,12 @@ jobs:
     env:
       # Only used to decide whether to sign; the value never reaches logs.
       HAS_UPLOAD_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      # The API the release build talks to: the Run workflow input, else the
+      # repository variable API_BASE_URL, else the Cubicle production app.
+      # Without it the app would call the emulator-only default.
+      API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://pennywise.cubicle.shagato.space' }}
+      # Optional repository variable; empty hides Google sign-in.
+      GOOGLE_SERVER_CLIENT_ID: ${{ vars.GOOGLE_SERVER_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -68,8 +79,12 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
-      - run: flutter build appbundle --release
-      - run: flutter build apk --release
+      - name: Build
+        run: |
+          echo "API_BASE_URL=$API_BASE_URL"
+          defines=(--dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID")
+          flutter build appbundle --release "${defines[@]}"
+          flutter build apk --release "${defines[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-aab

@@ -10,8 +10,13 @@ What is ready in the repository, and the steps only the owner can do.
 - In-app account deletion: Settings → Delete account (server erases rows
   and files).
 - Release signing: Gradle reads `mobile/android/key.properties`; CI signs
-  when the secrets below exist. Every build uploads the `.aab` as a CI
-  artifact.
+  when the secrets below exist. Every build uploads the `.aab` and the
+  `.apk` as CI artifacts (kept 7 days).
+- API address: CI builds with `API_BASE_URL` from the Run workflow input,
+  else the repository variable `API_BASE_URL`, else
+  `https://pennywise.cubicle.shagato.space`. `GOOGLE_SERVER_CLIENT_ID`
+  comes from a repository variable of that name (empty hides Google
+  sign-in).
 
 ## Still needed before the first upload
 
