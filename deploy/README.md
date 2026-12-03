@@ -54,25 +54,27 @@ cd /opt/pennywise && git pull && cd deploy
 docker compose -f docker-compose.prod.yml up -d --build   # migrations run first
 ```
 
-### Automatic deploys (GitHub Actions)
+### Manual deploy from GitHub Actions
 
-`.github/workflows/release.yml` does the update above by itself: after the
-`api` workflow (lint and tests) passes on `main`, it connects over SSH,
-fast-forwards `/opt/pennywise` to that commit and rebuilds. It then waits
-for `/readyz`. You can also run it by hand from the Actions tab (needed
-after changing files in `deploy/`). Set these repository secrets:
+`.github/workflows/release.yml` does the update above on request. In the
+Actions tab choose **release > Run workflow** and the branch to deploy. It
+connects over SSH, fast-forwards `/opt/pennywise` to that commit, rebuilds,
+and waits for `/readyz`. It never runs by itself. Create the GitHub
+environment `dev_server` (Settings > Environments) and put these in its
+secrets:
 
 | Secret | Value |
 |---|---|
 | `DEPLOY_HOST` | server name or IP |
 | `DEPLOY_USER` | `deploy` (the user from step 1) |
-| `DEPLOY_SSH_KEY` | private key of a key pair made only for this (`ssh-keygen -t ed25519 -f deploy_key`); put the `.pub` in `~deploy/.ssh/authorized_keys` |
+| `DEPLOY_SSH_KEY` | the private key whose public half is in `~deploy/.ssh/authorized_keys` |
 | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 YOUR_HOST` |
 | `DEPLOY_HEALTH_URL` | `https://YOUR_DOMAIN/readyz` |
 | `DEPLOY_PORT`, `DEPLOY_PATH` | optional (defaults 22 and `/opt/pennywise`) |
 
-There is no automatic rollback: if a release fails, fix forward or run
-`git checkout` of the old commit on the server and `up -d --build`.
+There is no automatic rollback. The server only moves forward, so to go
+back, run `git checkout OLD_SHA` there and `docker compose -f
+docker-compose.prod.yml up -d --build` by hand.
 
 ## 5. Backups
 
