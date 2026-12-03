@@ -54,6 +54,26 @@ cd /opt/pennywise && git pull && cd deploy
 docker compose -f docker-compose.prod.yml up -d --build   # migrations run first
 ```
 
+### Automatic deploys (GitHub Actions)
+
+`.github/workflows/release.yml` does the update above by itself: after the
+`api` workflow (lint and tests) passes on `main`, it connects over SSH,
+fast-forwards `/opt/pennywise` to that commit and rebuilds. It then waits
+for `/readyz`. You can also run it by hand from the Actions tab (needed
+after changing files in `deploy/`). Set these repository secrets:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | server name or IP |
+| `DEPLOY_USER` | `deploy` (the user from step 1) |
+| `DEPLOY_SSH_KEY` | private key of a key pair made only for this (`ssh-keygen -t ed25519 -f deploy_key`); put the `.pub` in `~deploy/.ssh/authorized_keys` |
+| `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 YOUR_HOST` |
+| `DEPLOY_HEALTH_URL` | `https://YOUR_DOMAIN/readyz` |
+| `DEPLOY_PORT`, `DEPLOY_PATH` | optional (defaults 22 and `/opt/pennywise`) |
+
+There is no automatic rollback: if a release fails, fix forward or run
+`git checkout` of the old commit on the server and `up -d --build`.
+
 ## 5. Backups
 
 `backup.sh` dumps the database every night to a second, private R2 bucket
