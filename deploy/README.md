@@ -59,9 +59,8 @@ docker compose -f docker-compose.prod.yml up -d --build   # migrations run first
 `.github/workflows/release.yml` does the update above on request. In the
 Actions tab choose **release > Run workflow** and the branch to deploy. It
 connects over SSH, fast-forwards `/opt/pennywise` to that commit, rebuilds,
-and waits for `/readyz`. It never runs by itself. Create the GitHub
-environment `dev_server` (Settings > Environments) and put these in its
-secrets:
+and waits for `/readyz`. It never runs by itself. Put these in the repository secrets
+(Settings > Secrets and variables > Actions):
 
 | Secret | Value |
 |---|---|

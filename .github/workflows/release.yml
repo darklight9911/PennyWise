@@ -5,8 +5,7 @@ name: release
 # It never runs by itself. Check that the "api" workflow is green for the
 # commit first.
 #
-# Secrets belong to the GitHub environment "dev_server" (Settings >
-# Environments > dev_server > Environment secrets):
+# Repository secrets (Settings > Secrets and variables > Actions):
 #   DEPLOY_HOST         server name or IP
 #   DEPLOY_USER         SSH user, for example "deploy" (must be in the docker group)
 #   DEPLOY_SSH_KEY      private key of a key pair made only for this
@@ -29,7 +28,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: dev_server
     env:
       SHA: ${{ github.sha }}
       HOST: ${{ secrets.DEPLOY_HOST }}
