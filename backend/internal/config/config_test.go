@@ -12,6 +12,7 @@ func setValid(t *testing.T) {
 	t.Setenv("APP_ENV", "development")
 	t.Setenv("MAILER", "")
 	t.Setenv("GOOGLE_CLIENT_IDS", "")
+	t.Setenv("METRICS_TOKEN", "")
 	for _, k := range []string{"R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_ENDPOINT"} {
 		t.Setenv(k, "")
 	}
@@ -40,6 +41,7 @@ func TestLoadRejectsBadConfig(t *testing.T) {
 		{"missing DB", "DATABASE_URL", "", "DATABASE_URL"},
 		{"unknown mailer", "MAILER", "smtp", "not supported"},
 		{"log mailer in production", "APP_ENV", "production", "development only"},
+		{"short metrics token", "METRICS_TOKEN", "short", "METRICS_TOKEN"},
 		{"bucket without keys", "R2_BUCKET", "pennywise", "R2_ACCESS_KEY_ID"},
 	}
 	for _, tt := range tests {

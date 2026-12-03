@@ -25,6 +25,7 @@ x-app-env: &app-env
   LINK_BASE: ${LINK_BASE:-pennywise://}
   MAILER: ${MAILER:?set MAILER}
   FX_API_URL: ${FX_API_URL:-https://api.frankfurter.dev/v1}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
   R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
   R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
   R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}

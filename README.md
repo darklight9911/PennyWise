@@ -104,4 +104,4 @@ flutter test test/e2e --dart-define=E2E_API_URL=http://localhost:8080
 |---|---|
 | `/healthz` | Process is alive |
 | `/readyz` | Postgres and Redis are reachable |
-| `/metrics` | Prometheus metrics |
+| `/metrics` | Prometheus metrics (needs `Authorization: Bearer $METRICS_TOKEN`; off when unset) |

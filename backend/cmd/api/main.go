@@ -85,6 +85,9 @@ func run(logger *slog.Logger) error {
 	} else {
 		logger.Warn("GOOGLE_CLIENT_IDS not set: Google sign-in is disabled")
 	}
+	if cfg.MetricsToken == "" {
+		logger.Info("METRICS_TOKEN not set: /metrics is disabled")
+	}
 	redisOpt, err := asynq.ParseRedisURI(cfg.RedisURL)
 	if err != nil {
 		return err
@@ -147,8 +150,9 @@ func run(logger *slog.Logger) error {
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: httpapi.NewRouter(httpapi.Deps{
-			Logger:   logger,
-			Registry: reg,
+			Logger:       logger,
+			Registry:     reg,
+			MetricsToken: cfg.MetricsToken,
 			Checks: map[string]httpapi.Pinger{
 				"postgres": db,
 				"redis": httpapi.PingFunc(func(ctx context.Context) error {

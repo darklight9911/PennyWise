@@ -3,6 +3,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/subtle"
 	"log/slog"
 	"net/http"
 	"time"
@@ -36,6 +37,9 @@ type Deps struct {
 	V1 []func(r chi.Router)
 	// V1Middleware runs before every /v1 route (e.g. a per-IP rate limit).
 	V1Middleware []func(http.Handler) http.Handler
+	// MetricsToken is the bearer token GET /metrics needs. Empty switches
+	// /metrics off (404), so it is never public by accident.
+	MetricsToken string
 }
 
 // NewRouter builds the HTTP handler for the API.
@@ -53,7 +57,9 @@ func NewRouter(d Deps) http.Handler {
 
 	r.Get("/healthz", healthz)
 	r.Get("/readyz", readyz(d.Checks))
-	r.Handle("/metrics", promhttp.HandlerFor(d.Registry, promhttp.HandlerOpts{}))
+	if d.MetricsToken != "" {
+		r.Handle("/metrics", requireBearer(d.MetricsToken, promhttp.HandlerFor(d.Registry, promhttp.HandlerOpts{})))
+	}
 
 	r.Route("/v1", func(r chi.Router) {
 		r.Use(d.V1Middleware...)
@@ -66,6 +72,20 @@ func NewRouter(d Deps) http.Handler {
 		httpx.WriteError(w, http.StatusNotFound, "not_found", "route not found")
 	})
 	return r
+}
+
+// requireBearer lets a request through only with "Authorization: Bearer
+// <token>". The comparison takes the same time whatever the input.
+func requireBearer(token string, next http.Handler) http.Handler {
+	want := []byte("Bearer " + token)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
+			w.Header().Set("WWW-Authenticate", `Bearer realm="metrics"`)
+			httpx.WriteError(w, http.StatusUnauthorized, "unauthorized", "metrics need a bearer token")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // healthz says the process is alive. It does not check dependencies.

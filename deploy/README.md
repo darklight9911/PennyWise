@@ -72,10 +72,9 @@ unsynced changes and upload them again).
 
 ## Notes
 
-- `/metrics` is blocked at Caddy; read it from the server itself
-  (`docker compose exec api wget -qO- localhost:8080/metrics` is not
-  possible in the distroless image, so add a Prometheus container on the
-  compose network if you want graphs).
+- `/metrics` is off unless `METRICS_TOKEN` is set, and Caddy blocks it
+  as well. For graphs, set the token and add a Prometheus container on the
+  compose network that sends `Authorization: Bearer <token>`.
 - Container logs rotate at 5 x 20 MB per service.
 - Postgres and Redis data live in Docker volumes `pgdata` and `redisdata`;
   certificates in `caddy_data`. Do not delete these volumes.

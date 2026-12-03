@@ -48,7 +48,8 @@ Before suggesting new work, read PLAN.md section 8 and the latest
 
 - Free: no ads, no billing, no `plan` field. Login: email/password + Google.
   No Sign in with Apple, no Resend, no Sentry/uptime service for now
-  (the user declined these; Prometheus `/metrics` stays).
+  (the user declined these; Prometheus `/metrics` stays,
+  behind a `METRICS_TOKEN` bearer token; off when unset).
 - Palette: primary #2C706E, secondary #729D99 (fills only, never text),
   canvas #EEE9E0, income #388D3D (large text, icons, charts),
   incomeText #2F7734 (small text), expense #BA1120. Dark mode exists.

@@ -15,11 +15,14 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 )
 
+const testMetricsToken = "test-metrics-token-0123456789"
+
 func newTestRouter(checks map[string]Pinger) http.Handler {
 	return NewRouter(Deps{
-		Logger:   slog.New(slog.NewTextHandler(io.Discard, nil)),
-		Registry: prometheus.NewRegistry(),
-		Checks:   checks,
+		Logger:       slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Registry:     prometheus.NewRegistry(),
+		Checks:       checks,
+		MetricsToken: testMetricsToken,
 	})
 }
 
@@ -88,10 +91,51 @@ func TestMetricsEndpointCountsRequests(t *testing.T) {
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/healthz", nil))
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	req.Header.Set("Authorization", "Bearer "+testMetricsToken)
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
 	want := `pennywise_http_requests_total{method="GET",route="/healthz",status="200"} 1`
 	if !strings.Contains(rec.Body.String(), want) {
 		t.Errorf("metrics output missing %q", want)
+	}
+}
+
+func TestMetricsNeedsToken(t *testing.T) {
+	h := newTestRouter(nil)
+	for name, header := range map[string]string{
+		"no header":   "",
+		"wrong token": "Bearer nope",
+		"no scheme":   testMetricsToken,
+	} {
+		t.Run(name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+			if header != "" {
+				req.Header.Set("Authorization", header)
+			}
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != http.StatusUnauthorized {
+				t.Fatalf("status = %d, want 401", rec.Code)
+			}
+			if strings.Contains(rec.Body.String(), "go_gc") {
+				t.Error("metrics leaked without a valid token")
+			}
+		})
+	}
+}
+
+func TestMetricsOffWithoutToken(t *testing.T) {
+	h := NewRouter(Deps{
+		Logger:   slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Registry: prometheus.NewRegistry(),
+	})
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want 404", rec.Code)
 	}
 }
 

@@ -12,6 +12,9 @@ import (
 // Minimum JWT secret length in bytes (HS256 needs 256 bits).
 const minJWTSecretLen = 32
 
+// Minimum METRICS_TOKEN length, so it cannot be guessed.
+const minMetricsTokenLen = 24
+
 // Config holds every setting the API and worker need.
 type Config struct {
 	Env             string
@@ -33,6 +36,9 @@ type Config struct {
 	Mailer string
 	// FXAPIURL is the Frankfurter API base (daily exchange rates).
 	FXAPIURL string
+	// MetricsToken guards GET /metrics (Prometheus bearer token). Empty
+	// means /metrics is switched off.
+	MetricsToken string
 	// R2 is the private bucket for receipts and exports. Empty Bucket means
 	// not configured: receipt upload and export are switched off.
 	R2 R2
@@ -63,6 +69,9 @@ func Load() (Config, error) {
 	if cfg.IsProduction() && cfg.Mailer == "log" {
 		errs = append(errs, errors.New("MAILER=log is for development only; configure a real email provider for production"))
 	}
+	if cfg.MetricsToken != "" && len(cfg.MetricsToken) < minMetricsTokenLen {
+		errs = append(errs, fmt.Errorf("METRICS_TOKEN must be at least %d bytes (generate with: openssl rand -hex 32)", minMetricsTokenLen))
+	}
 	if cfg.Mailer != "log" {
 		errs = append(errs, fmt.Errorf("MAILER=%q is not supported (only \"log\" so far)", cfg.Mailer))
 	}
@@ -88,6 +97,7 @@ func base() Config {
 		LinkBase:        getenv("LINK_BASE", "pennywise://"),
 		Mailer:          getenv("MAILER", "log"),
 		FXAPIURL:        getenv("FX_API_URL", "https://api.frankfurter.dev/v1"),
+		MetricsToken:    os.Getenv("METRICS_TOKEN"),
 		R2: R2{
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
