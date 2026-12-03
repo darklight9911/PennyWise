@@ -1,7 +1,28 @@
 -- +goose Up
--- Needs PostgreSQL 18+ (built-in uuidv7()).
+-- Uses uuidv7(), which PostgreSQL 18+ has built in. On older servers
+-- (PostgreSQL 13-17) the block below adds an equivalent function.
 
 CREATE EXTENSION IF NOT EXISTS citext;
+
+-- +goose StatementBegin
+DO $$
+BEGIN
+    IF to_regprocedure('uuidv7()') IS NULL THEN
+        -- 48-bit millisecond timestamp, then random bits, version set to 7.
+        CREATE FUNCTION public.uuidv7() RETURNS uuid
+        LANGUAGE sql VOLATILE PARALLEL SAFE AS $f$
+            SELECT encode(
+                set_bit(set_bit(
+                    overlay(uuid_send(gen_random_uuid())
+                            placing substring(int8send((extract(epoch FROM clock_timestamp()) * 1000)::bigint) FROM 3)
+                            FROM 1 FOR 6),
+                    52, 1), 53, 1),
+                'hex')::uuid
+        $f$;
+    END IF;
+END
+$$;
+-- +goose StatementEnd
 
 -- Keeps updated_at current on every UPDATE.
 -- +goose StatementBegin
@@ -48,3 +69,4 @@ CREATE TRIGGER users_set_updated_at
 -- +goose Down
 DROP TABLE users;
 DROP FUNCTION set_updated_at();
+DROP FUNCTION IF EXISTS public.uuidv7();
