@@ -4,31 +4,34 @@
     <!-- ground shadow -->
     <ellipse cx="1000" cy="1255" rx="315" ry="40" fill="#D5CDC2" stroke="none"/>
 
-    <!-- legs, arms and ear: left side, then the same shapes mirrored -->
-    <g id="side" fill="#739B9A">
-      <path d="M838 1060 C834 1140 826 1200 830 1232 C834 1262 868 1268 905 1267 C945 1266 975 1262 978 1234 C982 1200 980 1140 985 1080 Z"/>
-      <path d="M872 1240 L874 1264 M942 1240 L940 1264" fill="none" stroke-width="7"/>
-    </g>
-    <g transform="translate(2000 0) scale(-1 1)" fill="#739B9A">
-      <path d="M838 1060 C834 1140 826 1200 830 1232 C834 1262 868 1268 905 1267 C945 1266 975 1262 978 1234 C982 1200 980 1140 985 1080 Z"/>
-      <path d="M872 1240 L874 1264 M942 1240 L940 1264" fill="none" stroke-width="7"/>
-    </g>
-
-    <!-- torso -->
-    <path fill="#739B9A" d="M845 735 C800 760 788 820 798 880 C808 980 820 1060 850 1105 L1150 1105 C1180 1060 1192 980 1202 880 C1212 820 1200 760 1155 735 Z"/>
-    <!-- belly: shade, then white -->
-    <path fill="#D8E8E8" stroke="none" d="M822 860 C816 800 900 792 1000 792 C1100 792 1184 800 1178 860 C1184 995 1110 1105 1000 1105 C890 1105 816 995 822 860 Z"/>
-    <path fill="#FFFFFF" stroke="none" d="M822 860 C816 800 900 792 1000 792 C1100 792 1184 800 1178 860 C1182 970 1112 1075 1000 1075 C888 1075 818 970 822 860 Z"/>
-
-    <!-- arms -->
+    <!-- legs: left, then mirrored -->
     <g fill="#739B9A">
-      <path d="M835 752 C770 785 718 875 690 960 C677 1002 692 1032 732 1032 C768 1032 792 1010 796 975 C802 925 818 880 845 850"/>
-      <path d="M722 1000 L724 1028 M754 998 L758 1024" fill="none" stroke-width="7"/>
+      <path d="M832 1050 C828 1130 826 1200 830 1228 C834 1258 866 1263 905 1263 C945 1263 975 1258 980 1230 C985 1200 984 1130 990 1060 Z"/>
+      <path d="M864 1226 L866 1258 M914 1228 L915 1260" fill="none" stroke-width="7"/>
     </g>
     <g transform="translate(2000 0) scale(-1 1)" fill="#739B9A">
-      <path d="M835 752 C770 785 718 875 690 960 C677 1002 692 1032 732 1032 C768 1032 792 1010 796 975 C802 925 818 880 845 850"/>
-      <path d="M722 1000 L724 1028 M754 998 L758 1024" fill="none" stroke-width="7"/>
+      <path d="M832 1050 C828 1130 826 1200 830 1228 C834 1258 866 1263 905 1263 C945 1263 975 1258 980 1230 C985 1200 984 1130 990 1060 Z"/>
+      <path d="M864 1226 L866 1258 M914 1228 L915 1260" fill="none" stroke-width="7"/>
     </g>
+
+    <!-- body and arms in one outline -->
+    <path fill="#739B9A" d="M 1000 722 L 870 722 C 820 735 775 755 750 790 C 715 840 695 910 686 975 C 680 1015 700 1036 737 1036 C 772 1036 796 1020 801 990 C 804 972 809 962 816 958 C 819 1012 826 1062 838 1096 C 900 1112 960 1112 1000 1112 C 1040 1112 1100 1112 1162 1096 C 1174 1062 1181 1012 1184 958 C 1191 962 1196 972 1199 990 C 1204 1020 1228 1036 1263 1036 C 1300 1036 1320 1015 1314 975 C 1305 910 1285 840 1250 790 C 1225 755 1180 735 1130 722 L 1000 722 Z"/>
+
+    <!-- inner arm shade, crease and claws: left, then mirrored -->
+    <g>
+      <path fill="#66908E" stroke="none" d="M876 782 C842 845 818 920 808 985 C803 1000 798 1004 796 1000 C800 930 828 850 868 786 Z"/>
+      <path fill="none" d="M878 780 C858 815 844 852 836 892"/>
+      <path fill="none" stroke-width="7" d="M730 998 L733 1030 M766 996 L768 1028"/>
+    </g>
+    <g transform="translate(2000 0) scale(-1 1)">
+      <path fill="#66908E" stroke="none" d="M876 782 C842 845 818 920 808 985 C803 1000 798 1004 796 1000 C800 930 828 850 868 786 Z"/>
+      <path fill="none" d="M878 780 C858 815 844 852 836 892"/>
+      <path fill="none" stroke-width="7" d="M730 998 L733 1030 M766 996 L768 1028"/>
+    </g>
+
+    <!-- belly: shade, then white with a flat top under the neck band -->
+    <path fill="#D8E8E8" stroke="none" d="M865 822 C930 815 1070 815 1135 822 C1170 850 1188 920 1185 970 C1180 1050 1100 1092 1000 1092 C900 1092 820 1050 815 970 C812 920 830 850 865 822 Z"/>
+    <path fill="#FFFFFF" stroke="none" d="M865 822 C930 815 1070 815 1135 822 C1170 850 1188 920 1185 975 C1140 1035 1070 1058 1000 1058 C930 1058 860 1035 815 975 C812 920 830 850 865 822 Z"/>
 
     <!-- ears -->
     <g>
@@ -41,32 +44,32 @@
     </g>
 
     <!-- head: fill, chin shade, outline -->
-    <path id="head" fill="#FFFFFF" stroke="none" d="M735 440 C745 320 830 235 930 218 C965 205 1000 190 1025 172 C1030 192 1035 205 1045 208 C1080 195 1112 210 1100 238 C1190 270 1255 340 1265 440 C1275 540 1290 625 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C710 625 725 540 735 440 Z"/>
+    <path fill="#FFFFFF" stroke="none" d="M735 440 C745 320 830 235 930 218 C965 205 1000 190 1025 172 C1030 192 1035 205 1045 208 C1080 195 1112 210 1100 238 C1190 270 1255 340 1265 440 C1275 540 1290 625 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C710 625 725 540 735 440 Z"/>
     <path fill="#DCEBEC" stroke="none" d="M738 600 C760 672 860 688 1000 688 C1140 688 1240 672 1262 600 C1270 640 1260 665 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C742 656 734 630 738 600 Z"/>
     <path fill="none" d="M735 440 C745 320 830 235 930 218 C965 205 1000 190 1025 172 C1030 192 1035 205 1045 208 C1080 195 1112 210 1100 238 C1190 270 1255 340 1265 440 C1275 540 1290 625 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C710 625 725 540 735 440 Z"/>
 
-    <!-- eyebrows, eye patches, eyes: left side, then mirrored -->
-    <g id="face-side">
-      <path d="M832 402 C848 382 878 376 898 388" fill="none" stroke-width="12"/>
-      <ellipse cx="868" cy="545" rx="108" ry="70" transform="rotate(-10 868 545)" fill="#739B9A" stroke="none"/>
-      <circle cx="890" cy="515" r="42" fill="#234545" stroke="none"/>
-      <circle cx="900" cy="499" r="15" fill="#FFFFFF" stroke="none"/>
-      <circle cx="871" cy="535" r="8" fill="#7FA5A3" stroke="none"/>
-      <circle cx="886" cy="546" r="4" fill="#7FA5A3" stroke="none"/>
+    <!-- eyebrows, eye patches, eyes: left, then mirrored -->
+    <g stroke="none">
+      <path fill="#2C5F5D" d="M824 398 C838 366 892 356 918 384 C915 393 907 395 900 391 C880 386 850 390 838 406 C832 413 821 409 824 398 Z"/>
+      <path fill="#739B9A" d="M790 480 C830 462 920 456 950 488 C970 512 962 570 926 596 C886 622 802 620 776 596 C752 572 756 500 790 480 Z"/>
+      <ellipse cx="900" cy="528" rx="36" ry="44" fill="#2B5251" stroke="#1E3E3E" stroke-width="5"/>
+      <ellipse cx="902" cy="511" rx="11" ry="16" fill="#FFFFFF"/>
+      <circle cx="884" cy="556" r="8" fill="#8DB0AE"/>
+      <circle cx="897" cy="566" r="4" fill="#8DB0AE"/>
     </g>
-    <g transform="translate(2000 0) scale(-1 1)">
-      <path d="M832 402 C848 382 878 376 898 388" fill="none" stroke-width="12"/>
-      <ellipse cx="868" cy="545" rx="108" ry="70" transform="rotate(-10 868 545)" fill="#739B9A" stroke="none"/>
-      <circle cx="890" cy="515" r="42" fill="#234545" stroke="none"/>
-      <circle cx="900" cy="499" r="15" fill="#FFFFFF" stroke="none"/>
-      <circle cx="871" cy="535" r="8" fill="#7FA5A3" stroke="none"/>
-      <circle cx="886" cy="546" r="4" fill="#7FA5A3" stroke="none"/>
+    <g stroke="none" transform="translate(2000 0) scale(-1 1)">
+      <path fill="#2C5F5D" d="M824 398 C838 366 892 356 918 384 C915 393 907 395 900 391 C880 386 850 390 838 406 C832 413 821 409 824 398 Z"/>
+      <path fill="#739B9A" d="M790 480 C830 462 920 456 950 488 C970 512 962 570 926 596 C886 622 802 620 776 596 C752 572 756 500 790 480 Z"/>
+      <ellipse cx="900" cy="528" rx="36" ry="44" fill="#2B5251" stroke="#1E3E3E" stroke-width="5"/>
+      <ellipse cx="902" cy="511" rx="11" ry="16" fill="#FFFFFF"/>
+      <circle cx="884" cy="556" r="8" fill="#8DB0AE"/>
+      <circle cx="897" cy="566" r="4" fill="#8DB0AE"/>
     </g>
 
-    <!-- nose and mouth -->
-    <path fill="#234545" stroke="none" d="M976 554 C976 544 1024 544 1024 554 C1024 566 1009 576 1000 576 C991 576 976 566 976 554 Z"/>
-    <path fill="none" stroke-width="8" d="M1000 576 L1000 590 M956 596 C966 610 986 604 1000 590 C1014 604 1034 610 1044 596"/>
-    <path fill="#234545" stroke="none" d="M978 603 C982 645 1018 645 1022 603 C1010 610 990 610 978 603 Z"/>
-    <path fill="#E8706E" stroke="none" d="M986 628 C990 616 1010 616 1014 628 C1008 638 992 638 986 628 Z"/>
+    <!-- nose, open mouth with tongue, smile line -->
+    <path fill="#234545" stroke="none" d="M972 556 C972 544 1028 544 1028 556 C1028 572 1010 582 1000 582 C990 582 972 572 972 556 Z"/>
+    <path fill="#234545" stroke="none" d="M970 610 C982 614 994 608 1000 598 C1006 608 1018 614 1030 610 C1032 640 1018 658 1000 658 C982 658 968 640 970 610 Z"/>
+    <path fill="#E8706E" stroke="none" d="M980 642 C985 628 1015 628 1020 642 C1014 654 986 654 980 642 Z"/>
+    <path fill="none" stroke-width="8" d="M1000 580 L1000 592 M952 592 C954 600 958 606 966 609 C980 614 992 606 1000 590 C1008 606 1020 614 1034 609 C1042 606 1046 600 1048 592"/>
   </g>
 </svg>
