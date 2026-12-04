@@ -11,7 +11,7 @@ Widget _host(Widget child) => ProviderScope(
 
 void main() {
   test('mood order matches the Rive file', () {
-    // rive/tool/gen_penny.py: 0 idle ... 6 sleeping
+    // rive/tool/gen_penny.py: 0 idle ... 7 thumbsUp
     expect(PandaMood.values.map((m) => m.name), [
       'idle',
       'wave',
@@ -20,6 +20,7 @@ void main() {
       'worried',
       'thinking',
       'sleeping',
+      'thumbsUp',
     ]);
   });
 

@@ -6,7 +6,18 @@ import 'package:rive/rive.dart' as rive;
 ///
 /// The index is the `mood` number in the Rive file
 /// (rive/penny, built by rive/tool/gen_penny.py), so keep the order.
-enum PandaMood { idle, wave, happy, celebrate, worried, thinking, sleeping }
+enum PandaMood {
+  idle,
+  wave,
+  happy,
+  celebrate,
+  worried,
+  thinking,
+  sleeping,
+
+  /// One paw gives a thumbs-up, the other rests: a quick "well done".
+  thumbsUp,
+}
 
 /// The Rive asset with Penny in it.
 const pandaAsset = 'assets/rive/penny.riv';
