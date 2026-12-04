@@ -6,6 +6,7 @@
 | Path | What it is |
 |---|---|
 | `art/panda.svg` | The panda artwork the mascot is made from |
+| `art/penny.svg` | Standing Penny in the app's teal palette, a plain vector (not used by the Rive build) |
 | `tool/panda.py` | Turns the SVG into Rive shapes, split into head, eyes, arms and body so they can move |
 | `tool/gen_penny.py` | Writes `penny/scene.rml`: the artboard, the animations, the state machine and the view model |
 | `penny/` | The Rive project (`rive.yaml` + generated `scene.rml`) |

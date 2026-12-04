@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="600 140 800 1150" width="800" height="1150">
+  <!-- Penny the pennyWise panda, standing. Hand-built vector, transparent background. -->
+  <g stroke="#234545" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ground shadow -->
+    <ellipse cx="1000" cy="1255" rx="315" ry="40" fill="#D5CDC2" stroke="none"/>
+
+    <!-- legs, arms and ear: left side, then the same shapes mirrored -->
+    <g id="side" fill="#739B9A">
+      <path d="M838 1060 C834 1140 826 1200 830 1232 C834 1262 868 1268 905 1267 C945 1266 975 1262 978 1234 C982 1200 980 1140 985 1080 Z"/>
+      <path d="M872 1240 L874 1264 M942 1240 L940 1264" fill="none" stroke-width="7"/>
+    </g>
+    <g transform="translate(2000 0) scale(-1 1)" fill="#739B9A">
+      <path d="M838 1060 C834 1140 826 1200 830 1232 C834 1262 868 1268 905 1267 C945 1266 975 1262 978 1234 C982 1200 980 1140 985 1080 Z"/>
+      <path d="M872 1240 L874 1264 M942 1240 L940 1264" fill="none" stroke-width="7"/>
+    </g>
+
+    <!-- torso -->
+    <path fill="#739B9A" d="M845 735 C800 760 788 820 798 880 C808 980 820 1060 850 1105 L1150 1105 C1180 1060 1192 980 1202 880 C1212 820 1200 760 1155 735 Z"/>
+    <!-- belly: shade, then white -->
+    <path fill="#D8E8E8" stroke="none" d="M822 860 C816 800 900 792 1000 792 C1100 792 1184 800 1178 860 C1184 995 1110 1105 1000 1105 C890 1105 816 995 822 860 Z"/>
+    <path fill="#FFFFFF" stroke="none" d="M822 860 C816 800 900 792 1000 792 C1100 792 1184 800 1178 860 C1182 970 1112 1075 1000 1075 C888 1075 818 970 822 860 Z"/>
+
+    <!-- arms -->
+    <g fill="#739B9A">
+      <path d="M835 752 C770 785 718 875 690 960 C677 1002 692 1032 732 1032 C768 1032 792 1010 796 975 C802 925 818 880 845 850"/>
+      <path d="M722 1000 L724 1028 M754 998 L758 1024" fill="none" stroke-width="7"/>
+    </g>
+    <g transform="translate(2000 0) scale(-1 1)" fill="#739B9A">
+      <path d="M835 752 C770 785 718 875 690 960 C677 1002 692 1032 732 1032 C768 1032 792 1010 796 975 C802 925 818 880 845 850"/>
+      <path d="M722 1000 L724 1028 M754 998 L758 1024" fill="none" stroke-width="7"/>
+    </g>
+
+    <!-- ears -->
+    <g>
+      <circle cx="775" cy="300" r="88" fill="#739B9A"/>
+      <ellipse cx="765" cy="285" rx="52" ry="44" fill="#86AAA8" stroke="none"/>
+    </g>
+    <g transform="translate(2000 0) scale(-1 1)">
+      <circle cx="775" cy="300" r="88" fill="#739B9A"/>
+      <ellipse cx="765" cy="285" rx="52" ry="44" fill="#86AAA8" stroke="none"/>
+    </g>
+
+    <!-- head: fill, chin shade, outline -->
+    <path id="head" fill="#FFFFFF" stroke="none" d="M735 440 C745 320 830 235 930 218 C965 205 1000 190 1025 172 C1030 192 1035 205 1045 208 C1080 195 1112 210 1100 238 C1190 270 1255 340 1265 440 C1275 540 1290 625 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C710 625 725 540 735 440 Z"/>
+    <path fill="#DCEBEC" stroke="none" d="M738 600 C760 672 860 688 1000 688 C1140 688 1240 672 1262 600 C1270 640 1260 665 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C742 656 734 630 738 600 Z"/>
+    <path fill="none" d="M735 440 C745 320 830 235 930 218 C965 205 1000 190 1025 172 C1030 192 1035 205 1045 208 C1080 195 1112 210 1100 238 C1190 270 1255 340 1265 440 C1275 540 1290 625 1230 680 C1170 732 1080 732 1000 732 C920 732 830 732 770 680 C710 625 725 540 735 440 Z"/>
+
+    <!-- eyebrows, eye patches, eyes: left side, then mirrored -->
+    <g id="face-side">
+      <path d="M832 402 C848 382 878 376 898 388" fill="none" stroke-width="12"/>
+      <ellipse cx="868" cy="545" rx="108" ry="70" transform="rotate(-10 868 545)" fill="#739B9A" stroke="none"/>
+      <circle cx="890" cy="515" r="42" fill="#234545" stroke="none"/>
+      <circle cx="900" cy="499" r="15" fill="#FFFFFF" stroke="none"/>
+      <circle cx="871" cy="535" r="8" fill="#7FA5A3" stroke="none"/>
+      <circle cx="886" cy="546" r="4" fill="#7FA5A3" stroke="none"/>
+    </g>
+    <g transform="translate(2000 0) scale(-1 1)">
+      <path d="M832 402 C848 382 878 376 898 388" fill="none" stroke-width="12"/>
+      <ellipse cx="868" cy="545" rx="108" ry="70" transform="rotate(-10 868 545)" fill="#739B9A" stroke="none"/>
+      <circle cx="890" cy="515" r="42" fill="#234545" stroke="none"/>
+      <circle cx="900" cy="499" r="15" fill="#FFFFFF" stroke="none"/>
+      <circle cx="871" cy="535" r="8" fill="#7FA5A3" stroke="none"/>
+      <circle cx="886" cy="546" r="4" fill="#7FA5A3" stroke="none"/>
+    </g>
+
+    <!-- nose and mouth -->
+    <path fill="#234545" stroke="none" d="M976 554 C976 544 1024 544 1024 554 C1024 566 1009 576 1000 576 C991 576 976 566 976 554 Z"/>
+    <path fill="none" stroke-width="8" d="M1000 576 L1000 590 M956 596 C966 610 986 604 1000 590 C1014 604 1034 610 1044 596"/>
+    <path fill="#234545" stroke="none" d="M978 603 C982 645 1018 645 1022 603 C1010 610 990 610 978 603 Z"/>
+    <path fill="#E8706E" stroke="none" d="M986 628 C990 616 1010 616 1014 628 C1008 638 992 638 986 628 Z"/>
+  </g>
+</svg>
